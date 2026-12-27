@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Ledger — Empirical Strategy & Alignment Audit</title>
+  <style>
+    :root {
+      --bg: #F6F7F8;
+      --paper: #FFFFFF;
+      --ink: #0F1419;
+      --muted: #53606B;
+      --subtle: #8C98A4;
+      --line: #DDE2E7;
+      --line-strong: #11161B;
+      --accent: #0B4F6C;
+      --accent-soft: #EBF2F5;
+      --neg: #9E2A2B;
+      --neg-soft: #F9ECEC;
+      --pos: #1B5E4A;
+      --pos-soft: #EBF4F1;
+      --warn: #8A5A00;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sheet {
+      max-width: 1120px;
+      margin: 28px auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 40px 44px 48px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--line-strong);
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .doc-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Title Block */
+    .header-grid {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .meta-table td {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .meta-table tr:last-child td { border-bottom: none; }
+    .meta-table td:first-child {
+      color: var(--muted);
+      width: 44%;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .meta-table td:last-child {
+      text-align: right;
+      font-weight: 500;
+    }
+
+    /* Section */
+    section { margin-bottom: 32px; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .sec-note {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 3-part Abstract */
+    .abstract-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .abstract-col h3 {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .abstract-col p {
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    /* Scorecard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .kpi-cell {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 12px;
+    }
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    /* Chart */
+    .chart-wrap {
+      border: 1px solid var(--line);
+      padding: 16px 16px 12px;
+      background: #FCFDFE;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 20px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 2px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    svg.chart { width: 100%; height: auto; display: block; }
+
+    /* Tables */
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.data th {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--line-strong);
+      background: #FAFBFB;
+    }
+    table.data td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+      vertical-align: top;
+    }
+    table.data th.num, table.data td.num {
+      text-align: right;
+      font-family: var(--mono);
+    }
+
+    /* Monthly Matrix */
+    .matrix td, .matrix th {
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 6px 5px;
+    }
+    .matrix th:first-child, .matrix td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+    .cell-pos { background: var(--pos-soft); color: var(--pos); }
+    .cell-neg { background: var(--neg-soft); color: var(--neg); }
+    .cell-neu { color: var(--subtle); }
+
+    /* Split 2-col */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tag-pass { border-color: var(--pos); color: var(--pos); background: var(--pos-soft); }
+    .tag-fail { border-color: var(--neg); color: var(--neg); background: var(--neg-soft); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .sheet { margin: 0; border: none; padding: 24px 18px; }
+      .header-grid, .abstract-grid, .two-col { grid-template-columns: 1fr; gap: 18px; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">Meridian Ledger · Audit Sheet</div>
+      <div class="doc-meta" id="docMeta"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header-grid">
+      <div>
+        <div class="kicker" id="kicker"></div>
+        <h1 id="title"></h1>
+        <p class="subtitle" id="subtitle"></p>
+      </div>
+      <table class="meta-table" id="metaTable"></table>
+    </header>
+
+    <!-- 01 Abstract -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-title">01 / Executive Abstract</span>
+        <span class="sec-note">No source code exposed · Contract-first</span>
+      </div>
+      <div class="abstract-grid" id="abstractGrid"></div>
+    </section>
+
+    <!-- 02 Scorecard -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-title">02 / Empirical Scorecard</span>
+        <span class="sec-note" id="scorecardNote"></span>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
+
+    <!-- 03 Equity & Stress Window -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-title">03 / Equity Curve &amp; Stress Windows</span>
+        <span class="sec-note">Indexed = 1.000 · Log/Linear Placeholder SVG</span>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background: var(--accent);"></i>Strategy NAV (Net)</span>
+          <span><i class="legend-dot" style="background: var(--subtle);"></i>Benchmark (60/40)</span>
+          <span><i class="legend-dot" style="background: #EFE7E7; height: 8px;"></i>Stress Window</span>
+        </div>
+        <svg class="chart" id="equitySvg" viewBox="0 0 980 260" aria-label="Equity curve"></svg>
+      </div>
+    </section>
+
+    <!-- 04 Monthly Dispersion -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-title">04 / Monthly Return Matrix</span>
+        <span class="sec-note">Calendar-aligned (UTC+8 / US DST reconciled) · %</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data matrix" id="monthlyMatrix"></table>
+      </div>
+    </section>
+
+    <!-- 05 Data Contract & Falsification Logs -->
+    <section class="two-col">
+      <div>
+        <div class="sec-head">
+          <span class="sec-title">05 / Data &amp; Calendar Contract</span>
+          <span class="sec-note">Schema v1.0</span>
+        </div>
+        <table class="data" id="contractTable"></table>
+      </div>
+      <div>
+        <div class="sec-head">
+          <span class="sec-title">06 / Falsification &amp; Audit Log</span>
+          <span class="sec-note">Edge-case gates</span>
+        </div>
+        <table class="data" id="auditTable"></table>
+      </div>
+    </section>
+
+    <footer>
+      <div id="footerLeft"></div>
+      <div id="footerRight"></div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATA OBJECT — 后续接入 DuckDB/DuckLake 时只需替换此对象或 fetch('./data.json')
+    // =========================================================================
+    const DATA = {
+      docId: "ML-AUDIT-2026-001 · REV A · STATUS: SAMPLE",
+      kicker: "Multi-Asset Allocation · Cross-Market Alignment",
+      title: "Global Low-Correlation Fixed-Weight Ledger",
+      subtitle: "基于去价格化四表追踪结构（收益率 × 权重）的跨市场实证审计单页模板",
+      meta: [
+        ["Strategy ID", "STRAT_GL_LC_FW_01"],
+        ["Sample Window", "2022-01-01 — 2026-11-30"],
+        ["Rebalance", "Quarterly / Fixed Weight"],
+        ["Calendar Basis", "A-Share + US DST Unified"],
+        ["Schema", "Return- & Weight-Driven (No Price)"]
+      ],
+      abstract: [
+        {
+          heading: "Hypothesis / 研究假设",
+          body: "通过固定权重分散跨市场低相关性资产，在不依赖复杂协方差优化器的前提下，降低单一市场宏观冲击与尾部回撤。"
+        },
+        {
+          heading: "Alignment Rigor / 对齐口径",
+          body: "严格区分 A 股与美股休市日历、夏令时切换与停复牌区间；非调仓日权重由前一调仓权重乘以累计收益因子归一化得出。"
+        },
+        {
+          heading: "Limitation / 边界声明",
+          body: "当前为模板示例数据（Placeholder），仅供前端版式与数据契约演示；不包含实盘交易指令或投资建议。"
+        }
+      ],
+      scorecardNote: "Sample metrics · Net of modeled turnover",
+      kpis: [
+        { label: "CAGR", value: "9.4%", sub: "Bench: 6.2%" },
+        { label: "Ann. Vol", value: "7.8%", sub: "Bench: 11.4%" },
+        { label: "Sharpe", value: "1.08", sub: "Rf = 1.0%" },
+        { label: "Max DD", value: "-8.9%", sub: "2022 Q2–Q3" },
+        { label: "Calmar", value: "1.06", sub: "Recovery: 4.5m" },
+        { label: "Turnover", value: "28%", sub: "Annualized" }
+      ],
+      equity: {
+        labels: ["22Q1","22Q2","22Q3","22Q4","23Q1","23Q2","23Q3","23Q4","24Q1","24Q2","24Q3","24Q4","25Q1","25Q2","25Q3","25Q4","26Q1","26Q2","26Q3","26Q4"],
+        strategy: [1.00, 0.96, 0.92, 0.95, 0.99, 1.03, 1.01, 1.08, 1.12, 1.15, 1.19, 1.24, 1.22, 1.28, 1.33, 1.39, 1.43, 1.48, 1.52, 1.56],
+        benchmark: [1.00, 0.91, 0.85, 0.89, 0.94, 0.98, 0.95, 1.02, 1.06, 1.08, 1.12, 1.16, 1.13, 1.17, 1.21, 1.24, 1.26, 1.29, 1.31, 1.34],
+        stressRanges: [
+          { startIdx: 1, endIdx: 3, label: "2022 Rate Shock" },
+          { startIdx: 11, endIdx: 12, label: "2025 Vol Spike" }
+        ]
+      },
+      monthly: [
+        { year: 2022, vals: [-1.2, -0.8, 0.4, -2.1, -0.6, 1.1, -1.5, -0.9, -2.0, 1.3, 1.8, 0.2], ytd: "-4.3" },
+        { year: 2023, vals: [1.6, 0.4, 0.9, 0.7, -0.3, 1.4, -0.8, -0.5, 0.6, 1.9, 1.7, 1.2], ytd: "9.1" },
+        { year: 2024, vals: [0.8, 1.5, 1.1, -0.4, 0.9, 1.2, 1.4, 0.5, 1.1, -0.2, 1.6, 0.9], ytd: "10.9" },
+        { year: 2025, vals: [-0.9, -0.5, 1.3, 1.8, 0.7, 1.1, 0.9, 1.4, -0.4, 1.2, 1.5, 1.0], ytd: "9.5" },
+        { year: 2026, vals: [1.1, 0.8, 1.3, 0.6, 1.0, 0.9, 1.2, -0.3, 0.8, 1.1, 0.7, null], ytd: "9.6" }
+      ],
+      contracts: [
+        { item: "Tracking Tables", spec: "strategy_master / rebalance / daily_holding / daily_nav" },
+        { item: "Unallocated Weight", spec: "Mapped explicitly to symbol = CASH (0% drift assumed)" },
+        { item: "DST & Timezone", spec: "US EDT/EST anchored to UTC before cross-market join" },
+        { item: "Suspensions", spec: "Carry-forward prior weight × cumulative return factor" },
+        { item: "Lookahead Guard", spec: "T+1 execution assumption on signal rebalance dates" }
+      ],
+      audits: [
+        { check: "Weight Sum = 1.0000 ± 1e-6", status: "PASS", note: "All rebalance dates" },
+        { check: "No Future Calendar Leakage", status: "PASS", note: "A-share / US holidays" },
+        { check: "Delisted Ticker Continuity", status: "PASS", note: "Sample dataset only" },
+        { check: "Turnover Override Precedence", status: "PASS", note: "turnover_weight gate" },
+        { check: "Live Brokerage Reconciliation", status: "FAIL", note: "Template placeholder" }
+      ],
+      footerLeft: "© 2026 Meridian Ledger · Research & Data Alignment Audit Template",
+      footerRight: "Informational only · Not investment advice · github.com/<your-handle>"
+    };
+
+    // Render Header & Meta
+    document.getElementById("docMeta").textContent = DATA.docId;
+    document.getElementById("kicker").textContent = DATA.kicker;
+    document.getElementById("title").textContent = DATA.title;
+    document.getElementById("subtitle").textContent = DATA.subtitle;
+    document.getElementById("metaTable").innerHTML = DATA.meta
+      .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+
+    // Render Abstract
+    document.getElementById("abstractGrid").innerHTML = DATA.abstract
+      .map(a => `<div class="abstract-col"><h3>${a.heading}</h3><p>${a.body}</p></div>`).join("");
+
+    // Render KPIs
+    document.getElementById("scorecardNote").textContent = DATA.scorecardNote;
+    document.getElementById("kpiGrid").innerHTML = DATA.kpis
+      .map(k => `<div class="kpi-cell"><div class="kpi-label">${k.label}</div><div class="kpi-value">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join("");
+
+    // Render Equity SVG
+    (function drawChart() {
+      const svg = document.getElementById("equitySvg");
+      const W = 980, H = 260, pad = { l: 48, r: 20, t: 18, b: 30 };
+      const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+      const { labels, strategy, benchmark, stressRanges } = DATA.equity;
+      const allVals = [...strategy, ...benchmark];
+      const minV = Math.floor((Math.min(...allVals) - 0.04) * 10) / 10;
+      const maxV = Math.ceil((Math.max(...allVals) + 0.04) * 10) / 10;
+
+      const x = i => pad.l + (i / (labels.length - 1)) * cw;
+      const y = v => pad.t + ch - ((v - minV) / (maxV - minV)) * ch;
+
+      let html = "";
+
+      // Stress Windows
+      stressRanges.forEach(s => {
+        const x1 = x(s.startIdx), x2 = x(s.endIdx);
+        html += `<rect x="${x1}" y="${pad.t}" width="${x2 - x1}" height="${ch}" fill="#F3ECEC" />`;
+        html += `<text x="${x1 + 4}" y="${pad.t + 12}" font-family="monospace" font-size="9" fill="#9E2A2B">${s.label}</text>`;
+      });
+
+      // Grid lines
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const val = minV + (i / steps) * (maxV - minV);
+        const yy = y(val);
+        html += `<line x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}" stroke="#E6EAEE" stroke-width="1"/>`;
+        html += `<text x="${pad.l - 8}" y="${yy + 3}" text-anchor="end" font-family="monospace" font-size="10" fill="#8C98A4">${val.toFixed(2)}</text>`;
+      }
+
+      // X labels (every 2)
+      labels.forEach((lbl, i) => {
+        if (i % 2 === 0 || i === labels.length - 1) {
+          html += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-family="monospace" font-size="10" fill="#8C98A4">${lbl}</text>`;
+        }
+      });
+
+      // Polylines
+      const poly = (arr) => arr.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+      html += `<polyline fill="none" stroke="#8C98A4" stroke-width="1.5" stroke-dasharray="4 3" points="${poly(benchmark)}" />`;
+      html += `<polyline fill="none" stroke="#0B4F6C" stroke-width="2.2" points="${poly(strategy)}" />`;
+
+      svg.innerHTML = html;
+    })();
+
+    // Render Monthly Matrix
+    (function drawMatrix() {
+      const months = ["Year", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "YTD"];
+      let head = `<thead><tr>${months.map(m => `<th>${m}</th>`).join("")}</tr></thead>`;
+      let body = DATA.monthly.map(row => {
+        const cells = row.vals.map(v => {
+          if (v === null) return `<td class="cell-neu">—</td>`;
+          const cls = v > 0 ? "cell-pos" : v < 0 ? "cell-neg" : "cell-neu";
+          const sign = v > 0 ? "+" : "";
+          return `<td class="${cls}">${sign}${v.toFixed(1)}</td>`;
+        }).join("");
+        const ytdVal = parseFloat(row.ytd);
+        const ytdCls = ytdVal > 0 ? "cell-pos" : ytdVal < 0 ? "cell-neg" : "cell-neu";
+        return `<tr><td>${row.year}</td>${cells}<td class="${ytdCls}" style="font-weight:700;">${ytdVal > 0 ? "+" : ""}${row.ytd}</td></tr>`;
+      }).join("");
+      document.getElementById("monthlyMatrix").innerHTML = head + `<tbody>${body}</tbody>`;
+    })();
+
+    // Render Contracts
+    document.getElementById("contractTable").innerHTML =
+      `<thead><tr><th>Rule</th><th>Specification</th></tr></thead><tbody>` +
+      DATA.contracts.map(c => `<tr><td style="font-weight:600;width:36%;">${c.item}</td><td style="font-family:var(--mono);font-size:11px;color:var(--muted);">${c.spec}</td></tr>`).join("") +
+      `</tbody>`;
+
+    // Render Audits
+    document.getElementById("auditTable").innerHTML =
+      `<thead><tr><th>Gate Check</th><th>Status</th><th>Scope</th></tr></thead><tbody>` +
+      DATA.audits.map(a => {
+        const cls = a.status === "PASS" ? "tag-pass" : "tag-fail";
+        return `<tr><td>${a.check}</td><td><span class="tag ${cls}">${a.status}</span></td><td style="color:var(--muted);font-size:11px;">${a.note}</td></tr>`;
+      }).join("") +
+      `</tbody>`;
+
+    document.getElementById("footerLeft").textContent = DATA.footerLeft;
+    document.getElementById("footerRight").textContent = DATA.footerRight;
+  </script>
+</body>
+</html>
